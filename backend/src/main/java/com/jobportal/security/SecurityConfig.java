@@ -43,7 +43,7 @@ public class SecurityConfig {
             .headers(headers -> headers
                 // Security headers
                 .contentTypeOptions(Customizer.withDefaults())           // X-Content-Type-Options: nosniff
-                .frameOptions(frame -> frame.deny())                    // X-Frame-Options: DENY
+                .frameOptions(frame -> frame.sameOrigin())               // Allow same-origin PDF preview
                 .httpStrictTransportSecurity(hsts -> hsts               // HSTS
                     .includeSubDomains(true)
                     .maxAgeInSeconds(31536000)
