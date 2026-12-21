@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { AuthContext } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -7,7 +7,7 @@ import { Moon, Sun, Menu, X, Search, Bell } from 'lucide-react';
 import Button from '../components/common/Button';
 import SecureImage from '../components/common/SecureImage';
 
-const Navbar = () => {
+const Navbar = ({onMenu}) => {
   const { user, logout } = useContext(AuthContext);
   const { darkMode, toggleDarkMode } = useTheme();
   const navigate = useNavigate();
@@ -50,24 +50,21 @@ const Navbar = () => {
 
   return (
     <nav className="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-100 dark:border-slate-800 px-4 sm:px-8 py-3 sticky top-0 z-40 transition-colors">
-      <div className="flex justify-between items-center max-w-[1600px] mx-auto gap-4">
+      <div className="flex justify-between items-center max-w-[1280px] mx-auto gap-4">
         {/* Public Brand & Navigation when not logged in */}
         {!user ? (
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-10">
             <Link to="/" className="flex items-center gap-2.5 shrink-0">
-              <img src="/logo.png" alt="Job Portal" className="w-8 h-8 rounded-lg" />
-              <span className="font-heading font-bold text-lg text-slate-900 dark:text-white">Job Portal</span>
+              <span className="portal-logo">Job<span>Portal</span></span>
             </Link>
             <div className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
-              <Link to="/" className="hover:text-primary-600 transition-colors">Home</Link>
-              <Link to="/jobs" className="hover:text-primary-600 transition-colors">Find Jobs</Link>
-              <Link to="/companies" className="hover:text-primary-600 transition-colors">Companies</Link>
-              <Link to="/resources" className="hover:text-primary-600 transition-colors">Resources</Link>
-              <Link to="/contact" className="hover:text-primary-600 transition-colors">Contact</Link>
+              {Object.entries({'/':'Home','/jobs':'Find jobs','/companies':'Companies','/resources':'Resources','/contact':'Contact'}).map(([path,title]) =>
+                <NavLink key={path} to={path} className="portal-nav">{title}</NavLink>)}
             </div>
           </div>
         ) : (
           <div className="flex-1 flex items-center gap-3">
+            <button className="md:hidden" aria-label="Open navigation" onClick={onMenu}><Menu/></button>
             {user?.role !== 'JOB_SEEKER' && (
               <div className="hidden sm:block flex-1 max-w-md relative group">
                 <input
@@ -87,7 +84,7 @@ const Navbar = () => {
         )}
 
         {/* Right Side Actions */}
-        <div className="flex items-center space-x-3 sm:space-x-4">
+        <div className="flex items-center space-x-1 sm:space-x-4">
           {user && (
           <div className="relative">
             <button
@@ -105,7 +102,7 @@ const Navbar = () => {
 
             {/* Notification Dropdown */}
             {showNotifications && (
-              <div className="absolute right-0 mt-3 w-80 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="absolute right-0 mt-3 w-80 max-w-[90vw] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="p-4 border-b border-slate-50 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
                   <h3 className="font-bold text-slate-900 dark:text-white text-sm">Notifications</h3>
                   <button 
@@ -173,18 +170,14 @@ const Navbar = () => {
                 <span className="text-sm font-bold text-slate-900 dark:text-white leading-tight">{user?.name || 'Guest'}</span>
                 <span className="text-[10px] font-medium text-slate-400 uppercase tracking-tight">{user?.role?.replace('_', ' ') || 'Visitor'}</span>
               </div>
-              <button onClick={handleLogout} className="text-slate-400 hover:text-rose-500 transition-colors">
+              <button aria-label="Sign out" onClick={handleLogout} className="text-slate-400 hover:text-rose-500 transition-colors">
                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               </button>
             </div>
           ) : (
             <div className="flex items-center space-x-2 sm:space-x-3 pl-2 sm:pl-4 border-l border-slate-100 dark:border-slate-800">
-              <Link to="/login">
-                <button className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-primary-600 px-2 py-1.5 transition-colors">Login</button>
-              </Link>
-              <Link to="/register">
-                <Button size="sm" className="px-4 sm:px-5">Register</Button>
-              </Link>
+              <Link to="/login" className="font-semibold text-sm px-2">Log in</Link>
+              <Link to="/register" className="portal-register">Register</Link>
               <button
                 type="button"
                 aria-label="Toggle Menu"
@@ -205,6 +198,7 @@ const Navbar = () => {
           <Link to="/jobs" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Find Jobs</Link>
           <Link to="/companies" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Companies</Link>
           <Link to="/resources" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Career Resources</Link>
+          <Link to="/register" onClick={() => setIsOpen(false)} className="px-2 py-1.5">Register</Link>
           <Link to="/contact" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Contact</Link>
         </div>
       )}

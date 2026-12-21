@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { AuthContext } from '../contexts/AuthContext';
 
-const Sidebar = () => {
+const Sidebar = ({open, close}) => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
@@ -61,7 +61,7 @@ const Sidebar = () => {
     { name: 'Mail Inbox', path: '/inbox', icon: Mail },
     { name: 'Notifications', path: '/notifications', icon: Bell, badge: unreadCount },
     { name: 'Contact Support', path: '/contact', icon: MessageSquare },
-    { name: 'Profile Setting', path: '/profile', icon: UserCircle },
+    { name: 'My profile', path: '/profile', icon: UserCircle },
   ];
 
   const recruiterItems = [
@@ -70,14 +70,14 @@ const Sidebar = () => {
     { name: 'Manage Jobs', path: '/recruiter/jobs', icon: Briefcase },
     { name: 'Applications', path: '/recruiter/applicants', icon: Users },
     { name: 'Mail Inbox', path: '/inbox', icon: Mail },
-    { name: 'Profile Setting', path: '/recruiter/profile', icon: UserCircle },
+    { name: 'My profile', path: '/recruiter/profile', icon: UserCircle },
     { name: 'Analytics', path: '/recruiter/analytics', icon: BarChart3 },
   ];
 
   const securityItems = [
     { name: 'Dashboard', path: '/recruiter/dashboard', icon: LayoutDashboard },
     { name: 'Security Center', path: '/recruiter/security/dashboard', icon: ShieldCheck },
-    { name: 'Profile Setting', path: '/recruiter/profile', icon: UserCircle },
+    { name: 'My profile', path: '/recruiter/profile', icon: UserCircle },
   ];
 
 
@@ -87,7 +87,7 @@ const Sidebar = () => {
     { name: 'Manage Users', path: '/admin/users', icon: Users },
     { name: 'Manage Jobs', path: '/admin/jobs', icon: Briefcase },
     { name: 'Reports', path: '/admin/reports', icon: BarChart3 },
-    { name: 'Profile Setting', path: '/profile', icon: UserCircle },
+    { name: 'My profile', path: '/profile', icon: UserCircle },
   ];
 
   const getItems = () => {
@@ -102,7 +102,9 @@ const Sidebar = () => {
   const navItems = getItems();
 
   return (
-    <div className="hidden md:flex w-64 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 h-screen fixed left-0 top-0 flex-col z-50 transition-colors">
+    <div className={open ? 'block' : 'hidden md:block'}>
+    <button aria-label="Close navigation" className="fixed inset-0 z-50 bg-slate-950/40 md:hidden" onClick={close}/>
+    <div className="flex w-64 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 h-dvh overflow-y-auto fixed left-0 top-0 flex-col z-50 transition-colors">
       {/* Sidebar Logo */}
       <div className="p-6">
         <div className="flex items-center space-x-3">
@@ -117,7 +119,7 @@ const Sidebar = () => {
       {/* Navigation Items */}
       <nav className="flex-1 px-3 space-y-1 mt-2">
         {navItems.map((item) => (
-          <NavLink
+          <NavLink onClick={close}
             key={item.name}
             to={item.path}
             className={({ isActive }) => `
@@ -154,6 +156,7 @@ const Sidebar = () => {
           <span className="text-sm font-medium">Logout</span>
         </button>
       </div>
+    </div>
     </div>
   );
 };

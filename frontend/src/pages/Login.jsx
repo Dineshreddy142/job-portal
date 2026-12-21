@@ -30,8 +30,8 @@ const Login = () => {
     if (role === 'ADMIN') navigate('/admin/dashboard', { replace: true });
     else if (role === 'RECRUITER') navigate('/recruiter/dashboard', { replace: true });
     else if (role === 'SECURITY_ADMIN') navigate('/recruiter/security/dashboard', { replace: true });
-    else navigate('/jobs', { replace: true });
-  }, [navigate]);
+    else navigate(location.state?.jobId ? `/jobs/${location.state.jobId}` : '/jobs', { replace: true });
+  }, [navigate, location.state]);
 
   useEffect(() => {
     if (user) redirectByRole(user.role);

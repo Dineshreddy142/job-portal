@@ -7,11 +7,11 @@ import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import DateTimePicker from '../components/common/DateTimePicker';
 
-const RecruiterJobs = () => {
+const RecruiterJobs = ({create = false}) => {
   const { user } = useContext(AuthContext);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showJobForm, setShowJobForm] = useState(false);
+  const [showJobForm, setShowJobForm] = useState(create);
   const [isEditing, setIsEditing] = useState(false);
   const [editingJobId, setEditingJobId] = useState(null);
   const [jobForm, setJobForm] = useState({ title: '', description: '', salary: '', location: '', skills: '', status: 'ACTIVE', jobType: 'FULL_TIME', deadline: '' });

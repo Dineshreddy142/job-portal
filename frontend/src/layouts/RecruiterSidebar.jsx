@@ -16,14 +16,14 @@ import {
 import { AuthContext } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
-const RecruiterSidebar = () => {
+const RecruiterSidebar = ({open, close}) => {
   const { logout, user } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const navItems = user?.role === 'SECURITY_ADMIN' 
     ? [
         { name: 'Security Center', path: '/recruiter/security/dashboard', icon: ShieldCheck },
-        { name: 'Profile Setting', path: '/recruiter/profile', icon: UserCircle },
+        { name: 'My profile', path: '/recruiter/profile', icon: UserCircle },
       ]
     : [
         { name: 'Dashboard', path: '/recruiter/dashboard', icon: LayoutDashboard },
@@ -31,11 +31,13 @@ const RecruiterSidebar = () => {
         { name: 'Applicants', path: '/recruiter/applicants', icon: Users },
         { name: 'AI Matcher', path: '/recruiter/ai-matcher', icon: Sparkles },
         { name: 'Mail Inbox', path: '/inbox', icon: Mail },
-        { name: 'Profile Setting', path: '/recruiter/profile', icon: UserCircle },
+        { name: 'My profile', path: '/recruiter/profile', icon: UserCircle },
       ];
 
   return (
-    <div className="w-64 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 h-screen fixed left-0 top-0 flex flex-col z-50 transition-all shadow-xl">
+    <div className={open ? 'block' : 'hidden md:block'}>
+    <button aria-label="Close navigation" className="fixed inset-0 z-50 bg-slate-950/40 md:hidden" onClick={close}/>
+    <div className="flex w-64 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 h-dvh overflow-y-auto fixed left-0 top-0 flex flex-col z-50 transition-all shadow-xl">
       <div className="p-8">
         <div className="flex items-center space-x-3 group cursor-pointer">
           <img src="/logo.png" alt="Job Portal Logo" className="w-10 h-10 rounded-xl shadow-lg group-hover:scale-110 transition-transform" />
@@ -50,7 +52,7 @@ const RecruiterSidebar = () => {
 
       <nav className="flex-1 px-4 space-y-2 mt-2">
         {navItems.map((item) => (
-          <NavLink
+          <NavLink onClick={close}
             key={item.name}
             to={item.path}
             className={({ isActive }) => `
@@ -60,7 +62,7 @@ const RecruiterSidebar = () => {
                 : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white'}
             `}
           >
-            <item.icon size={20} className={({ isActive }) => isActive ? 'text-white' : 'group-hover:scale-110 transition-transform'} />
+            <item.icon size={20} className="transition-transform group-hover:scale-110" />
             <span className="text-sm tracking-wide">{item.name}</span>
             {/* Subtle glow effect for active item */}
           </NavLink>
@@ -68,14 +70,6 @@ const RecruiterSidebar = () => {
       </nav>
 
       <div className="p-6">
-        <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 mb-6 border border-slate-100 dark:border-slate-700">
-           <div className="flex items-center space-x-3 mb-3">
-             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">System Status</span>
-           </div>
-           <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed font-medium">All systems operational. No reported issues.</p>
-        </div>
-
         <button 
           onClick={() => { logout(); navigate('/login'); }}
           className="flex items-center space-x-3 px-4 py-3 w-full text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-500/5 rounded-2xl transition-all duration-300 font-bold text-sm"
@@ -84,6 +78,7 @@ const RecruiterSidebar = () => {
           <span>Sign Out</span>
         </button>
       </div>
+    </div>
     </div>
   );
 };

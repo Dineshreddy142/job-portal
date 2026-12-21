@@ -4,41 +4,42 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
-import Login from './pages/Login';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import Register from './pages/Register';
-import RecruiterDashboard from './pages/RecruiterDashboard';
-import AdminDashboard from './pages/AdminDashboard';
+const Login = React.lazy(() => import('./pages/Login'));
+const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
+const Register = React.lazy(() => import('./pages/Register'));
+
+const AdminDashboard = React.lazy(() => import('./pages/AdminDashboard'));
 import RecruiterLayout from './layouts/RecruiterLayout';
-import RecruiterOverview from './pages/RecruiterOverview';
-import SavedJobs from './pages/SavedJobs';
-import RecruiterJobs from './pages/RecruiterJobs';
-import RecruiterApplicants from './pages/RecruiterApplicants';
-import Profile from './pages/Profile';
-import Jobs from './pages/Jobs';
-import MyApplications from './pages/MyApplications';
-import Notifications from './pages/Notifications';
-import MailInbox from './pages/MailInbox';
+const RecruiterOverview = React.lazy(() => import('./pages/RecruiterOverview'));
+const SavedJobs = React.lazy(() => import('./pages/SavedJobs'));
+const RecruiterJobs = React.lazy(() => import('./pages/RecruiterJobs'));
+const RecruiterApplicants = React.lazy(() => import('./pages/RecruiterApplicants'));
+const Profile = React.lazy(() => import('./pages/Profile'));
+const Jobs = React.lazy(() => import('./pages/Jobs'));
+const MyApplications = React.lazy(() => import('./pages/MyApplications'));
+const Notifications = React.lazy(() => import('./pages/Notifications'));
+const MailInbox = React.lazy(() => import('./pages/MailInbox'));
 import MainLayout from './layouts/MainLayout';
-import Dashboard from './pages/Dashboard';
-import JobDetails from './pages/JobDetails';
-import { ResumeUpload, Analytics, Reports } from './pages/PlaceholderPages';
+const Dashboard = React.lazy(() => import('./pages/Dashboard'));
+const JobDetails = React.lazy(() => import('./pages/JobDetails'));
+
 
 import Home from './pages/Home';
-import Interviews from './pages/Interviews';
-import AiMatcher from './pages/AiMatcher';
-import SecurityDashboard from './pages/SecurityDashboard';
-import Companies from './pages/Companies';
-import Resources from './pages/Resources';
-import Contact from './pages/Contact';
-import NotFound from './pages/NotFound';
+const Interviews = React.lazy(() => import('./pages/Interviews'));
+const AiMatcher = React.lazy(() => import('./pages/AiMatcher'));
+const SecurityDashboard = React.lazy(() => import('./pages/SecurityDashboard'));
+const Companies = React.lazy(() => import('./pages/Companies'));
+const Resources = React.lazy(() => import('./pages/Resources'));
+const Contact = React.lazy(() => import('./pages/Contact'));
+const NotFound = React.lazy(() => import('./pages/NotFound'));
 
 
 
 const App = () => {
   return (
     <BrowserRouter>
+      <React.Suspense fallback={<div className="p-12 text-center" role="status">Loading page…</div>}>
       <Routes>
         {/* Public Routes (no auth required) */}
         <Route path="/login" element={<Login />} />
@@ -54,7 +55,8 @@ const App = () => {
         }>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<RecruiterOverview />} />
-          <Route path="jobs" element={<RecruiterJobs />} />
+          <Route path="jobs" element={<RecruiterJobs key="list" />} />
+          <Route path="post-job" element={<RecruiterJobs key="create" create />} />
           <Route path="applicants" element={<RecruiterApplicants />} />
           <Route path="ai-matcher" element={<AiMatcher />} />
           <Route path="security/dashboard" element={
@@ -157,6 +159,7 @@ const App = () => {
         {/* Catch-all 404 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </React.Suspense>
 
     </BrowserRouter>
   );

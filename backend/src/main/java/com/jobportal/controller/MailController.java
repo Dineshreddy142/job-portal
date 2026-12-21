@@ -27,28 +27,24 @@ public class MailController {
 
     @GetMapping
     public ResponseEntity<List<EmailMessage>> getMails(
-            @RequestParam(required = false) Long userId,
+            Authentication authentication,
             @RequestParam(required = false) String filter) {
-        
-        // Default to user 1 for MVP if not provided or parsing from auth token
-        Long id = (userId != null) ? userId : 1L;
+        Long id = securityUtils.getAuthenticatedUserId(authentication);
         List<EmailMessage> emails = mailCollectionService.getEmailsForUser(id, filter);
         return ResponseEntity.ok(emails);
     }
     
     @GetMapping("/gmail")
     public ResponseEntity<List<EmailMessage>> getPersonalGmail(
-            @RequestParam Long userId,
             Authentication authentication) {
-        
-        securityUtils.verifyOwnership(authentication, userId);
+        Long userId = securityUtils.getAuthenticatedUserId(authentication);
         List<EmailMessage> emails = userGmailService.fetchJobRelatedEmails(userId);
         return ResponseEntity.ok(emails);
     }
 
     @PutMapping("/{id}/read")
-    public ResponseEntity<EmailMessage> markAsRead(@PathVariable Long id) {
-        EmailMessage updated = mailCollectionService.markAsRead(id);
+    public ResponseEntity<EmailMessage> markAsRead(@PathVariable Long id, Authentication authentication) {
+        EmailMessage updated = mailCollectionService.markAsRead(id, securityUtils.getAuthenticatedUserId(authentication));
         return ResponseEntity.ok(updated);
     }
 }

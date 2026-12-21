@@ -9,10 +9,10 @@ const Button = ({
   disabled = false,
   ...props 
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-lg transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed';
+  const baseStyles = 'inline-flex items-center justify-center gap-2 font-semibold rounded-xl min-h-10 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed';
   
   const variants = {
-    primary: 'bg-primary-600 text-white hover:bg-primary-700 shadow-md hover:shadow-lg shadow-primary-500/20',
+    primary: 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm hover:shadow-md',
     secondary: 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm',
     ghost: 'bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800',
     danger: 'bg-rose-600 text-white hover:bg-rose-700 shadow-md shadow-rose-500/20',

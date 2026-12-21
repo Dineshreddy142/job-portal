@@ -62,3 +62,65 @@ input[type="datetime-local"]::-webkit-clear-button {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Public site and workspace controls */
+.portal-logo {font-size:23px;font-weight:850;letter-spacing:-1.1px}
+.portal-logo span,.portal-nav.active,.portal-nav:hover {color:#4162e5}
+.portal-nav.active {text-decoration:underline;text-underline-offset:9px;text-decoration-thickness:2px}
+.portal-register {display:inline-flex;align-items:center;gap:5px;background:#3454db;color:white;font-weight:650;font-size:14px;padding:11px 18px;border-radius:11px}
+.portal-register:hover {background:#2545cb}
+.portal-card {min-width:0;border-color:#64748b2b;box-shadow:0 3px 9px #243e7405;overflow-wrap:anywhere}
+.portal-home {display:grid;gap:52px;max-width:1240px;margin:auto}
+.portal-home>section {min-width:0}
+.launch {isolation:isolate;position:relative;border-radius:30px;padding:clamp(26px,5vw,72px);background:linear-gradient(110deg,#eef3ff,#e2ebff 70%,#dce6ff);color:#142346;overflow:hidden}
+.flight {position:absolute;z-index:-1;width:49%;right:0;top:0}
+.launch h1 {font-size:clamp(54px,6.1vw,86px);letter-spacing:-.058em;line-height:1.01;font-weight:800;color:inherit}
+.launch em {font-style:normal;color:#3859dc}
+.launch p {font-size:clamp(16px,1.4vw,19px);line-height:1.55;max-width:46ch;width:56%;margin:22px 0 34px;color:#455677}
+.job-search {display:grid;grid-template-columns:1.45fr 1fr .9fr auto;gap:6px;background:white;border:1px solid #dce4f3;box-shadow:0 12px 28px #162e6910;padding:10px;border-radius:17px;color:#1e293b}
+.job-search label {display:flex;align-items:center;gap:12px;min-width:0;padding:0 15px}
+.job-search label+label {border-left:1px solid #cdd6e5}
+.job-search svg {flex:none;width:20px}
+.job-search label svg {color:#58709a}
+.job-search input,.job-search select {min-width:0;width:100%;font-size:15px;background:transparent;height:46px}
+.job-search input::placeholder {color:#64748b}
+.job-search button {min-height:52px;padding:0 23px;font-size:15px}
+.shortcuts {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:23px;font-size:14px}
+.shortcuts a {padding:6px 14px;border:1px solid #bccbed;border-radius:22px;background:#ffffff74;font-weight:500}
+.shortcuts a:hover {background:#fff;color:#3454db}
+.dark .launch {background:linear-gradient(110deg,#172448,#1a3264);color:white}
+.dark .launch em {color:#99b9ff}
+.dark .launch p {color:#cad7f0}
+.dark .shortcuts a {background:#172448;border-color:#475e87;color:white}
+.dark .job-search {background:#101a30;border-color:#344567;color:white}
+.dark .job-search option {background:#101a30}
+.dark .job-search input::placeholder,.dark .job-search label svg {color:#aabbd8}
+.dark .portal-card {border-color:#334155}
+:focus-visible {outline:3px solid #7297ff;outline-offset:3px}
+@media(max-width:960px){
+ .job-search {grid-template-columns:1fr 1fr}
+ .job-search label+label {border-left:0}
+ .flight {top:4%}
+}
+@media(max-width:680px){
+ .portal-home {gap:32px}
+ .launch {padding:24px 16px;border-radius:20px}
+ .launch h1 {font-size:clamp(32px,8.4vw,49px)}
+ .flight {width:39%;right:-3%;top:8px}
+ .launch p {width:auto;font-size:15px;margin:20px 0}
+ .job-search {grid-template-columns:100%;padding:8px}
+ .job-search label {padding:0 9px;border-bottom:1px solid #94a3b841}
+ .job-search button {min-height:46px}
+ .shortcuts {font-size:12px;gap:6px}
+ .shortcuts strong {display:none}
+ .shortcuts a {padding:6px 9px}
+ .portal-register {padding:9px 11px;font-size:13px}
+ .portal-logo {font-size:19px}
+ nav:has(.portal-logo) {padding-inline:10px}
+ nav:has(.portal-logo)>div:first-child {gap:4px}
+ nav:has(.portal-logo) .border-l {padding-left:0;border:none}
+ nav:has(.portal-logo) .space-x-2>* {margin-left:0}
+ main h1,main h2 {overflow-wrap:anywhere}
+}
+@media(max-width:360px){nav:has(.portal-logo) .portal-register {display:none}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before {transition-duration:0s!important;animation-duration:0s!important}}

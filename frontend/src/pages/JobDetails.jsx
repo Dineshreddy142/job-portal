@@ -6,7 +6,7 @@ import {
   MapPin, 
   Briefcase, 
   Clock, 
-  DollarSign, 
+
   ChevronLeft, 
   Building2, 
   CheckCircle2, 
@@ -43,8 +43,8 @@ const JobDetails = () => {
       setError(null);
       const [jobRes, appsRes, savedRes] = await Promise.all([
         api.get(`/jobs/${id}`),
-        user ? api.get(`/applications/applicant/${user.id}`) : Promise.resolve({ data: [] }),
-        user ? api.get(`/saved-jobs/${user.id}`) : Promise.resolve({ data: [] })
+        user?.role === 'JOB_SEEKER' ? api.get(`/applications/applicant/${user.id}`) : Promise.resolve({ data: [] }),
+        user?.role === 'JOB_SEEKER' ? api.get(`/saved-jobs/${user.id}`) : Promise.resolve({ data: [] })
       ]);
       
       setJob(jobRes.data);
@@ -85,7 +85,7 @@ const JobDetails = () => {
 
   const handleToggleSave = async () => {
     if (!user) {
-      navigate('/login');
+      navigate('/login', {state:{jobId:id}});
       return;
     }
     try {
@@ -103,7 +103,7 @@ const JobDetails = () => {
   const handleReport = async (e) => {
     e.preventDefault();
     if (!user) {
-      navigate('/login');
+      navigate('/login', {state:{jobId:id}});
       return;
     }
     try {
@@ -163,7 +163,7 @@ const JobDetails = () => {
                 <div className="flex flex-wrap items-center gap-y-2 gap-x-4">
                   <span className="flex items-center text-slate-500 dark:text-slate-400 font-bold text-sm">
                     <Building2 size={16} className="mr-1.5 text-blue-500" />
-                    {job.recruiterName || 'Global Tech Solutions'}
+                    {job.recruiterName || 'Employer not listed'}
                   </span>
                   <span className="flex items-center text-slate-500 dark:text-slate-400 font-bold text-sm">
                     <MapPin size={16} className="mr-1.5 text-rose-500" />
@@ -173,8 +173,8 @@ const JobDetails = () => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-3">
-              <button 
+            {(!user || user.role === 'JOB_SEEKER') && <div className="flex items-center space-x-3">
+              <button aria-label={isSaved ? "Unsave job" : "Save job"}
                 onClick={handleToggleSave}
                 className={`w-14 h-14 rounded-2xl flex items-center justify-center border-2 transition-all shadow-sm ${
                   isSaved 
@@ -193,22 +193,26 @@ const JobDetails = () => {
               ) : (
                 <Button 
                   size="lg" 
-                  onClick={() => setIsApplying(true)}
-                  className="px-12 py-4 rounded-2xl shadow-xl shadow-blue-500/20"
-                  disabled={job.deadline && new Date(job.deadline) < new Date()}
+                  onClick={() => {
+                    if (!user) return navigate('/login',{state:{jobId:id}});
+                    setIsApplying(true);
+                    requestAnimationFrame(() => document.querySelector('#apply-form')?.scrollIntoView({block:'center'}));
+                  }}
+                  className="px-5 md:px-12 py-4 rounded-2xl shadow-xl shadow-blue-500/20"
+                  disabled={(job.status && job.status !== 'ACTIVE') || (job.deadline && new Date(job.deadline) < new Date())}
                 >
-                  {job.deadline && new Date(job.deadline) < new Date() ? 'Deadline Passed' : 'Apply Now'}
+                  {(job.status && job.status !== 'ACTIVE') || (job.deadline && new Date(job.deadline) < new Date()) ? 'Closed' : 'Apply Now'}
                 </Button>
               )}
-            </div>
+            </div>}
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12 pt-10 border-t border-slate-100 dark:border-slate-800">
             <div>
               <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5">Salary Range</p>
               <p className="text-lg font-bold text-slate-900 dark:text-white flex items-center">
-                <DollarSign size={18} className="mr-1 text-emerald-500" />
-                {job.salary}
+
+                {job.salary || 'Not specified'}
               </p>
             </div>
             <div>
@@ -263,7 +267,7 @@ const JobDetails = () => {
             {isApplying ? (
               <Card className="p-8 border-transparent glass rounded-[2.5rem] shadow-2xl" hover={false}>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Submit Application</h3>
-                <form onSubmit={handleApply} className="space-y-6">
+                <form id="apply-form" onSubmit={handleApply} className="space-y-6">
                   <div className="p-6 border-2 border-dashed border-blue-200 dark:border-blue-500/20 rounded-[2rem] bg-blue-50/30 dark:bg-blue-500/5 text-center group hover:border-blue-500 transition-colors cursor-pointer relative">
                     <input 
                       type="file" 
@@ -294,7 +298,7 @@ const JobDetails = () => {
                     <Button 
                       variant="ghost" 
                       className="w-full rounded-2xl py-4" 
-                      onClick={() => setIsApplying(false)}
+                      type="button" onClick={() => {setResume(null); setIsApplying(false)}}
                       disabled={isSubmitting}
                     >
                       Cancel
@@ -306,18 +310,10 @@ const JobDetails = () => {
               <Card className="p-8 border-transparent bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-[2.5rem] shadow-2xl" hover={false}>
                  <h3 className="text-xl font-bold mb-4">About this role</h3>
                  <p className="text-blue-100 text-sm leading-relaxed mb-8 font-medium">
-                   This position is currently active and accepting applications. We recommend submitting your interest as soon as possible.
+                   {job.jobType?.replace('_',' ')} · {job.location || 'Location not specified'}
                  </p>
-                 <div className="space-y-4">
-                    <div className="flex items-center space-x-3 text-sm font-bold">
-                       <CheckCircle2 size={18} className="text-blue-300" />
-                       <span>Remote friendly</span>
-                    </div>
-                    <div className="flex items-center space-x-3 text-sm font-bold">
-                       <CheckCircle2 size={18} className="text-blue-300" />
-                       <span>Full benefits package</span>
-                    </div>
-                 </div>
+                 <p>{job.deadline ? 'Application deadline: ' + new Date(job.deadline).toLocaleString() : 'No application deadline listed'}</p>
+                 <Link to="/jobs" className="inline-block mt-6 underline">Explore other roles</Link>
               </Card>
             )}
             

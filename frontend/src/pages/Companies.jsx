@@ -84,7 +84,7 @@ const Companies = () => {
                   <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
                     <Briefcase className="w-3.5 h-3.5 text-blue-600" /> {company.openJobs || 0} open roles
                   </span>
-                  <Link to="/jobs" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline inline-flex items-center gap-1">
+                  <Link to={`/jobs?search=${encodeURIComponent(company.name)}`} className="text-blue-600 dark:text-blue-400 font-semibold hover:underline inline-flex items-center gap-1">
                     View Jobs <Globe className="w-3.5 h-3.5" />
                   </Link>
                 </div>

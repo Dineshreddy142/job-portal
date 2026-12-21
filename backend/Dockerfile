@@ -23,6 +23,7 @@ USER spring:spring
 
 # Copy the built jar file from the build stage
 COPY --from=build /app/target/*.jar app.jar
+COPY rds-sydney.p12 /app/rds-sydney.p12
 COPY src/main/resources/truststore.jks /app/truststore.jks
 
 # Expose the application port

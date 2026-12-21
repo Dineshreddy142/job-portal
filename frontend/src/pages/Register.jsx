@@ -9,7 +9,7 @@ const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('JOB_SEEKER');
+  const [role, setRole] = useState(() => new URLSearchParams(window.location.search).get('role') === 'recruiter' ? 'RECRUITER' : 'JOB_SEEKER');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState(1); // 1: Info, 2: OTP
   const [error, setError] = useState('');

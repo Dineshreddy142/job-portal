@@ -1,3 +1,4 @@
+import { openJobs, JobTypes } from '../components/common/JobFilters';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
@@ -6,7 +7,7 @@ import Card from '../components/common/Card';
 import { SkeletonList } from '../components/common/Skeleton';
 import {
   Search, MapPin, Briefcase, Building2, CheckCircle2,
-  ArrowRight, ShieldCheck, Sparkles, Clock, ChevronDown
+  ArrowRight, ChevronDown
 } from 'lucide-react';
 
 const FAQS = [
@@ -34,23 +35,22 @@ const Home = () => {
   const [jobType, setJobType] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
 
+  const [error, setError] = useState(false);
+  const loadHomeData = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await api.get('/jobs');
+      setJobs(openJobs(res.data));
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const loadHomeData = async () => {
-      setLoading(true);
-      try {
-        const [jobsRes, companiesRes] = await Promise.all([
-          api.get('/jobs'),
-          api.get('/companies'),
-        ]);
-        setJobs(jobsRes.data || []);
-        setCompanies(companiesRes.data || []);
-      } catch (err) {
-        console.error('Failed to load home data', err);
-      } finally {
-        setLoading(false);
-      }
-    };
     loadHomeData();
+    api.get('/companies').then(res => setCompanies(res.data)).catch(() => setCompanies([]));
   }, []);
 
   const handleSearch = (e) => {
@@ -62,101 +62,43 @@ const Home = () => {
     navigate(`/jobs?${params.toString()}`);
   };
 
-  const remoteCount = jobs.filter((j) => j.jobType === 'REMOTE' || (j.location || '').toLowerCase().includes('remote')).length;
-  const internshipCount = jobs.filter((j) => j.jobType === 'PART_TIME' || (j.title || '').toLowerCase().includes('intern')).length;
-  const verifiedCompanies = companies.filter((c) => c.verified).length;
-
   return (
-    <div className="space-y-20 py-6 sm:py-10">
-      {/* Hero Section */}
-      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-12 shadow-sm">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" /> Verified Recruitment Platform
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.12]">
-            Find your next <span className="text-primary-600 dark:text-primary-400">career opportunity</span> with confidence
-          </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-            Discover curated roles from verified employers, track applications in real time, and prepare with AI-assisted career tools.
-          </p>
-
-          {/* Hero Search Bar */}
-          <form onSubmit={handleSearch} className="mt-6 bg-slate-50 dark:bg-slate-800/80 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 grid grid-cols-1 md:grid-cols-12 gap-2.5">
-            <div className="md:col-span-5 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-              <input
-                type="text"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Job title, skill, or keyword..."
-                className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-600"
-              />
-            </div>
-            <div className="md:col-span-3 relative">
-              <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="Location or Remote"
-                className="w-full pl-10 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-600"
-              />
-            </div>
-            <div className="md:col-span-2">
-              <select
-                value={jobType}
-                onChange={(e) => setJobType(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-600"
-              >
-                <option value="">All Types</option>
-                <option value="FULL_TIME">Full-Time</option>
-                <option value="REMOTE">Remote</option>
-                <option value="CONTRACT">Contract</option>
-                <option value="PART_TIME">Part-Time / Intern</option>
-              </select>
-            </div>
-            <div className="md:col-span-2">
-              <Button type="submit" className="w-full h-full py-2.5">Search Jobs</Button>
-            </div>
-          </form>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs text-slate-500 dark:text-slate-400">
-            <Link to="/jobs" className="font-semibold text-primary-600 hover:underline">Browse All Openings</Link>
-            <span>•</span>
-            <Link to="/companies" className="hover:text-slate-800 dark:hover:text-white">Explore Companies</Link>
-            <span>•</span>
-            <Link to="/register" className="hover:text-slate-800 dark:hover:text-white">Post a Job (Recruiters)</Link>
-          </div>
+    <div className="portal-home">
+      <section className="launch">
+        <div className="flight" aria-hidden="true">
+          <svg viewBox="0 0 540 400" fill="none">
+            <circle cx="312" cy="196" r="166" fill="#cddcff"/>
+            <circle cx="312" cy="196" r="145" stroke="white" strokeOpacity=".65"/>
+            <path d="M50 292C146 376 277 275 183 232C95 194 104 336 278 197" stroke="#425ccc" strokeWidth="3" strokeDasharray="6 9" strokeLinecap="round"/>
+            <path d="M176 145L472 54L353 259L313 193L252 230L253 176Z" fill="#243baf"/>
+            <path d="M176 145L472 54L253 176Z" fill="white"/>
+            <path d="M253 176L472 54L277 190L252 230Z" fill="#7999ff"/>
+            <path d="M277 190L472 54L353 259Z" fill="#4264ed"/>
+            <path d="M277 190L472 54L315 215Z" fill="#547dff"/>
+            <path d="M47 115h107a24 24 0 0 0-32-22 32 32 0 0 0-62 4 17 17 0 0 0-13 18M376 300h150a31 31 0 0 0-42-28 40 40 0 0 0-78 5 27 27 0 0 0-30 23" fill="white"/>
+            <path d="M220 30v36m-18-18h36m230 118v28m-14-14h28M82 162v22m-11-11h22" stroke="#5474ef" strokeWidth="5" strokeLinecap="round"/>
+          </svg>
+        </div>
+        <h1>Find your next<br/><em>career move.</em></h1>
+        <p>Explore openings, save your favourites and track every application in one place.</p>
+        <form onSubmit={handleSearch} className="job-search">
+          <label><Search/><input aria-label="Job title or skill" placeholder="Job title, skill or company" value={keyword} onChange={e => setKeyword(e.target.value)}/></label>
+          <label><MapPin/><input aria-label="Location" placeholder="City or remote" value={location} onChange={e => setLocation(e.target.value)}/></label>
+          <label><Briefcase/><JobTypes value={jobType} onChange={e => setJobType(e.target.value)}/></label>
+          <Button type="submit">Search jobs <ArrowRight size={17}/></Button>
+        </form>
+        <div className="shortcuts"><strong>Explore</strong>
+          <Link to="/jobs?type=REMOTE">Remote</Link>
+          <Link to="/jobs?search=intern">Internships</Link>
+          <Link to="/jobs?type=PART_TIME">Part-time</Link>
+          <Link to="/jobs?type=CONTRACT">Contract</Link>
         </div>
       </section>
-
-      {/* Live Database Statistics */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {[
-          { label: 'Active Job Openings', value: jobs.length, icon: Briefcase, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' },
-          { label: 'Verified Companies', value: verifiedCompanies, icon: ShieldCheck, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' },
-          { label: 'Remote Roles', value: remoteCount, icon: MapPin, color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20' },
-          { label: 'Part-Time & Internships', value: internshipCount, icon: Clock, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/20' },
-        ].map((stat) => (
-          <Card key={stat.label} className="p-5 flex items-center gap-4">
-            <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${stat.color}`}>
-              <stat.icon className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">{stat.value}</div>
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">{stat.label}</div>
-            </div>
-          </Card>
-        ))}
-      </section>
-
-      {/* Featured / Latest Jobs from Database */}
       <section className="space-y-6">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-heading font-bold text-slate-900 dark:text-white">Latest Opportunities</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Live roles pulled directly from our recruitment database.</p>
+            <h2 className="text-2xl sm:text-3xl font-heading font-bold text-slate-900 dark:text-white">Latest openings</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{loading ? 'Checking openings…' : error ? 'Listings unavailable' : jobs.length + ' open positions'}</p>
           </div>
           <Link to="/jobs" className="text-sm font-semibold text-primary-600 hover:underline inline-flex items-center gap-1 shrink-0">
             View all jobs <ArrowRight className="w-4 h-4" />
@@ -165,7 +107,7 @@ const Home = () => {
 
         {loading ? (
           <SkeletonList count={4} />
-        ) : jobs.length === 0 ? (
+        ) : error ? <Card className="p-8 text-center"><p className="mb-4">Couldn’t load the job listings.</p><Button onClick={loadHomeData}>Try again</Button></Card> : jobs.length === 0 ? (
           <Card className="p-10 text-center">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-2" />
             <p className="font-semibold text-slate-700 dark:text-slate-200">No job openings posted yet.</p>
@@ -178,12 +120,12 @@ const Home = () => {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                      {job.jobType?.replace('_', ' ') || 'FULL TIME'}
+                      {job.jobType?.replace('_', ' ') || 'Not specified'}
                     </span>
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{job.location || 'Remote'}</span>
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{job.location || 'Location not listed'}</span>
                   </div>
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">{job.title}</h3>
-                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{job.recruiterName || 'Verified Employer'}</p>
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{job.recruiterName || 'Employer not listed'}</p>
                   <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">{job.description}</p>
                 </div>
 
@@ -243,7 +185,7 @@ const Home = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             { step: '01', title: 'Create Your Profile', desc: 'Sign up as a Job Seeker or Recruiter, verify your email, and upload your resume or company ID.' },
-            { step: '02', title: 'Discover & Match', desc: 'Filter roles by skills, salary, and work mode, or use our AI Resume Analyzer for tailored feedback.' },
+            { step: '02', title: 'Discover & Match', desc: 'Search by skill, location and job type, then save the roles that fit your plans.' },
             { step: '03', title: 'Interview & Hire', desc: 'Track application statuses, receive instant notifications, and schedule interviews in one place.' },
           ].map((item) => (
             <Card key={item.step} className="p-6 space-y-2">
@@ -285,7 +227,7 @@ const Home = () => {
           <Link to="/companies" className="hover:text-primary-600">Companies</Link>
           <Link to="/resources" className="hover:text-primary-600">Career Resources</Link>
           <Link to="/contact" className="hover:text-primary-600">Contact</Link>
-          <Link to="/login" className="hover:text-primary-600">Login</Link>
+          <Link to="/register?role=recruiter" className="hover:text-primary-600">Register as a recruiter</Link>
         </div>
       </footer>
     </div>
