@@ -5,6 +5,10 @@
       "destination": "https://3.107.234.125.sslip.io/api/:path*"
     },
     {
+      "source": "/uploads/:path*",
+      "destination": "https://3.107.234.125.sslip.io/uploads/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
