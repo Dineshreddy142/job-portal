@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { ToastProvider } from './contexts/ToastContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
@@ -28,6 +29,10 @@ import Home from './pages/Home';
 import Interviews from './pages/Interviews';
 import AiMatcher from './pages/AiMatcher';
 import SecurityDashboard from './pages/SecurityDashboard';
+import Companies from './pages/Companies';
+import Resources from './pages/Resources';
+import Contact from './pages/Contact';
+import NotFound from './pages/NotFound';
 
 
 
@@ -62,10 +67,13 @@ const App = () => {
 
         {/* Main Layout Routes â€” require authentication */}
         <Route element={<MainLayout />}>
-          {/* Public home page */}
+          {/* Public pages */}
           <Route path="/" element={<Home />} />
           <Route path="/jobs" element={<Jobs />} />
           <Route path="/jobs/:id" element={<JobDetails />} />
+          <Route path="/companies" element={<Companies />} />
+          <Route path="/resources" element={<Resources />} />
+          <Route path="/contact" element={<Contact />} />
 
           {/* Protected routes â€” any authenticated user */}
           <Route path="/dashboard" element={
@@ -102,7 +110,7 @@ const App = () => {
           } />
           <Route path="/resume-upload" element={
             <ProtectedRoute allowedRoles={['JOB_SEEKER']}>
-              <ResumeUpload />
+              <Profile />
             </ProtectedRoute>
           } />
           <Route path="/interviews" element={
@@ -129,7 +137,7 @@ const App = () => {
           } />
           <Route path="/admin/reports" element={
             <ProtectedRoute allowedRoles={['ADMIN']}>
-              <Reports />
+              <AdminDashboard />
             </ProtectedRoute>
           } />
           <Route path="/admin/security" element={
@@ -141,13 +149,13 @@ const App = () => {
           {/* Recruiter analytics */}
           <Route path="/recruiter/analytics" element={
             <ProtectedRoute allowedRoles={['RECRUITER']}>
-              <Analytics />
+              <RecruiterOverview />
             </ProtectedRoute>
           } />
         </Route>
         
-        {/* Catch-all */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Catch-all 404 */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
     </BrowserRouter>
@@ -157,7 +165,9 @@ const App = () => {
 const AppWrapper = () => (
   <AuthProvider>
     <ThemeProvider>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </ThemeProvider>
   </AuthProvider>
 );

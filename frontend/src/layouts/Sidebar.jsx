@@ -53,11 +53,14 @@ const Sidebar = () => {
   const seekerItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Browse Jobs', path: '/jobs', icon: Search },
+    { name: 'Companies', path: '/companies', icon: Briefcase },
+    { name: 'Career Resources', path: '/resources', icon: FileText },
     { name: 'Applied Jobs', path: '/my-applications', icon: ClipboardList },
     { name: 'Saved Jobs', path: '/saved-jobs', icon: Bookmark },
     { name: 'My Interviews', path: '/interviews', icon: MessageSquare },
     { name: 'Mail Inbox', path: '/inbox', icon: Mail },
     { name: 'Notifications', path: '/notifications', icon: Bell, badge: unreadCount },
+    { name: 'Contact Support', path: '/contact', icon: MessageSquare },
     { name: 'Profile Setting', path: '/profile', icon: UserCircle },
   ];
 
@@ -99,7 +102,7 @@ const Sidebar = () => {
   const navItems = getItems();
 
   return (
-    <div className="w-64 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 h-screen fixed left-0 top-0 flex flex-col z-50 transition-colors">
+    <div className="hidden md:flex w-64 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 h-screen fixed left-0 top-0 flex-col z-50 transition-colors">
       {/* Sidebar Logo */}
       <div className="p-6">
         <div className="flex items-center space-x-3">

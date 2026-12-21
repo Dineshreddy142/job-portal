@@ -1,3 +1,4 @@
+import { uploadOrigin } from '../services/api';
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import api from '../services/api';
 import { AuthContext } from '../contexts/AuthContext';
@@ -59,7 +60,7 @@ const RecruiterApplicants = () => {
       alert('No resume file is available for this applicant.');
       return;
     }
-    window.open(`http://localhost:8080/uploads/resumes/${app.resumePath}`, '_blank', 'noopener,noreferrer');
+    window.open(`${uploadOrigin}/uploads/resumes/${app.resumePath}`, '_blank', 'noopener,noreferrer');
   };
 
   const exportToCSV = () => {

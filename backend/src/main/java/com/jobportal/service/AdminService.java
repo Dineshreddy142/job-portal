@@ -26,33 +26,49 @@ public class AdminService {
     private final ApplicationRepository applicationRepository;
 
     public Map<String, Object> getGlobalStats() {
+        long totalUsers = userRepository.count();
+        long totalRecruiters = userRepository.countByRole(Role.RECRUITER);
+        List<Job> allJobs = jobRepository.findAll();
+        List<Application> allApplications = applicationRepository.findAll();
+
+        long totalJobs = allJobs.size();
+        long totalApplications = allApplications.size();
+
+        Map<Application.ApplicationStatus, Long> statusCounts = allApplications.stream()
+                .collect(Collectors.groupingBy(Application::getStatus, Collectors.counting()));
+
+        Map<Long, Long> appCountsByJobId = allApplications.stream()
+                .filter(a -> a.getJob() != null && a.getJob().getId() != null)
+                .collect(Collectors.groupingBy(a -> a.getJob().getId(), Collectors.counting()));
+
         Map<String, Object> stats = new HashMap<>();
-        stats.put("totalUsers", userRepository.count());
-        stats.put("totalJobs", jobRepository.count());
-        stats.put("totalApplications", applicationRepository.count());
-        stats.put("totalRecruiters", userRepository.countByRole(Role.RECRUITER));
+        stats.put("totalUsers", totalUsers);
+        stats.put("totalJobs", totalJobs);
+        stats.put("totalApplications", totalApplications);
+        stats.put("totalRecruiters", totalRecruiters);
 
         // For compatibility with RecruiterOverview
-        stats.put("totalJobsPosted", jobRepository.count());
-        stats.put("totalApplicationsReceived", applicationRepository.count());
-        stats.put("activeJobs", jobRepository.count());
-        stats.put("shortlistedCandidates", applicationRepository.countByStatus(Application.ApplicationStatus.SHORTLISTED));
+        stats.put("totalJobsPosted", totalJobs);
+        stats.put("totalApplicationsReceived", totalApplications);
+        stats.put("activeJobs", totalJobs);
+        stats.put("shortlistedCandidates", statusCounts.getOrDefault(Application.ApplicationStatus.SHORTLISTED, 0L));
 
         // Add status distribution
         Map<String, Long> statusDist = new HashMap<>();
         for (Application.ApplicationStatus status : Application.ApplicationStatus.values()) {
-            statusDist.put(status.name(), applicationRepository.countByStatus(status));
+            statusDist.put(status.name(), statusCounts.getOrDefault(status, 0L));
         }
         stats.put("statusDistribution", statusDist);
 
         // Add applications per job (Top 10 jobs by application count)
-        List<Job> allJobs = jobRepository.findAll();
         Map<String, Long> appsPerJob = allJobs.stream()
-                .sorted((j1, j2) -> Integer.compare(applicationRepository.findByJobId(j2.getId()).size(), applicationRepository.findByJobId(j1.getId()).size()))
+                .sorted((j1, j2) -> Long.compare(
+                        appCountsByJobId.getOrDefault(j2.getId(), 0L),
+                        appCountsByJobId.getOrDefault(j1.getId(), 0L)))
                 .limit(10)
                 .collect(Collectors.toMap(
-                        Job::getTitle, 
-                        j -> (long) applicationRepository.findByJobId(j.getId()).size(),
+                        Job::getTitle,
+                        j -> appCountsByJobId.getOrDefault(j.getId(), 0L),
                         (v1, v2) -> v1,
                         HashMap::new
                 ));
@@ -73,6 +89,15 @@ public class AdminService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         user.setStatus(!user.isStatus());
         return mapToDto(userRepository.save(user));
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void deleteJob(Long jobId) {
+        Objects.requireNonNull(jobId, "Job ID must not be null");
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new RuntimeException("Job not found"));
+        applicationRepository.deleteAll(applicationRepository.findByJobId(jobId));
+        jobRepository.delete(job);
     }
 
     private UserDto mapToDto(User user) {

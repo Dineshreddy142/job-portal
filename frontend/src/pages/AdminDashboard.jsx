@@ -42,14 +42,17 @@ const AdminDashboard = () => {
   const [filterRole, setFilterRole] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState(location.pathname.includes('jobs') ? 'JOBS' : 'USERS');
+  const [activeTab, setActiveTab] = useState(
+    location.pathname.includes('reports') ? 'REPORTS' : location.pathname.includes('jobs') ? 'JOBS' : 'USERS'
+  );
 
   useEffect(() => {
     fetchData();
   }, []);
 
   useEffect(() => {
-    if (location.pathname.includes('jobs')) setActiveTab('JOBS');
+    if (location.pathname.includes('reports')) setActiveTab('REPORTS');
+    else if (location.pathname.includes('jobs')) setActiveTab('JOBS');
     else if (location.pathname.includes('users')) setActiveTab('USERS');
   }, [location.pathname]);
 

@@ -1,3 +1,4 @@
+import { uploadOrigin } from '../services/api';
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
@@ -96,7 +97,7 @@ const Profile = () => {
   const handleViewResume = () => {
     if (user?.resumePath) {
       const fileName = user.resumePath.split('\\').pop().split('/').pop();
-      window.open(`http://localhost:8080/uploads/resumes/${fileName}`, '_blank');
+      window.open(`${uploadOrigin}/uploads/resumes/${fileName}`, '_blank');
     }
   };
 

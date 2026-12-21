@@ -1,3 +1,4 @@
+import { uploadOrigin } from '../services/api';
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import api from '../services/api';
 import { AuthContext } from '../contexts/AuthContext';
@@ -369,7 +370,7 @@ const RecruiterDashboard = () => {
                         <option value="SHORTLISTED">SHORTLISTED</option>
                         <option value="REJECTED">REJECTED</option>
                       </select>
-                      <Button size="sm" variant="secondary" onClick={() => setViewingResume(`http://localhost:8080/uploads/resumes/${app.resumePath}`)}>
+                      <Button size="sm" variant="secondary" onClick={() => setViewingResume(`${uploadOrigin}/uploads/resumes/${app.resumePath}`)}>
                         ðŸ‘ï¸ Preview CV
                       </Button>
                     </div>

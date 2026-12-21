@@ -51,9 +51,13 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // Only auth endpoints and public file serving are unauthenticated
+                .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/**", "/api/companies", "/api/companies/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/contact").permitAll()
+                // Only auth endpoints, health check, and public file serving are unauthenticated
                 .requestMatchers(
                     "/api/auth/**",
+                    "/api/health",
+                    "/actuator/health",
                     "/api/users/profile-picture/**",
                     "/api/users/company-id-card/**",
                     "/api/chat/**",

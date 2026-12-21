@@ -9,7 +9,9 @@ import {
   UserCircle, 
   LogOut,
   PlusCircle,
-  ShieldCheck
+  ShieldCheck,
+  Sparkles,
+  Mail
 } from 'lucide-react';
 import { AuthContext } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -20,13 +22,15 @@ const RecruiterSidebar = () => {
 
   const navItems = user?.role === 'SECURITY_ADMIN' 
     ? [
-        { name: 'Security Center', path: '/recruiter/security/dashboard', icon: LayoutDashboard },
+        { name: 'Security Center', path: '/recruiter/security/dashboard', icon: ShieldCheck },
         { name: 'Profile Setting', path: '/recruiter/profile', icon: UserCircle },
       ]
     : [
         { name: 'Dashboard', path: '/recruiter/dashboard', icon: LayoutDashboard },
         { name: 'Manage Jobs', path: '/recruiter/jobs', icon: Briefcase },
         { name: 'Applicants', path: '/recruiter/applicants', icon: Users },
+        { name: 'AI Matcher', path: '/recruiter/ai-matcher', icon: Sparkles },
+        { name: 'Mail Inbox', path: '/inbox', icon: Mail },
         { name: 'Profile Setting', path: '/recruiter/profile', icon: UserCircle },
       ];
 

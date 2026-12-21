@@ -32,4 +32,10 @@ public class AdminController {
     public ResponseEntity<UserDto> toggleUserStatus(@PathVariable Long id) {
         return ResponseEntity.ok(adminService.toggleUserStatus(id));
     }
+
+    @DeleteMapping("/jobs/{id}")
+    public ResponseEntity<Void> deleteJob(@PathVariable Long id) {
+        adminService.deleteJob(id);
+        return ResponseEntity.ok().build();
+    }
 }

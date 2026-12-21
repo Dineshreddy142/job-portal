@@ -11,10 +11,14 @@ Thumbs.db
 
 # Environment variables
 .env
+backend/.env
+frontend/.env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+*.pem
+*.key
 
 # Node/Frontend
 node_modules/
@@ -44,4 +48,5 @@ backend/uploads/
 .dockerignore
 
 *.sql
+!backend/src/main/resources/db/migration/*.sql
 

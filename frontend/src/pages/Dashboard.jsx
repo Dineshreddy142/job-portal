@@ -1,3 +1,4 @@
+import { uploadOrigin } from '../services/api';
 ﻿import React, { useState, useEffect, useContext, useRef } from 'react';
 import api from '../services/api';
 import { AuthContext } from '../contexts/AuthContext';
@@ -117,7 +118,7 @@ const Dashboard = () => {
   };
 
   const profilePicUrl = user?.profilePicture 
-    ? `http://localhost:8080${user.profilePicture}?t=${new Date().getTime()}`
+    ? `${uploadOrigin}${user.profilePicture}?t=${new Date().getTime()}`
     : null;
 
   const handleToggleSave = async (jobId, currentStatus) => {

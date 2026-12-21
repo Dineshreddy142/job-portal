@@ -1,3 +1,4 @@
+import { uploadOrigin } from '../services/api';
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import api from '../services/api';
 import { AuthContext } from '../contexts/AuthContext';
@@ -204,7 +205,7 @@ const AiMatcher = () => {
                       </div>
                       
                       <div className="flex items-center gap-3">
-                        <Button variant="secondary" className="rounded-xl font-bold" onClick={() => window.open(`http://localhost:8080/uploads/resumes/${candidate.resumePath}`, '_blank')}>
+                        <Button variant="secondary" className="rounded-xl font-bold" onClick={() => window.open(`${uploadOrigin}/uploads/resumes/${candidate.resumePath}`, '_blank')}>
                           <FileText size={16} className="mr-2" />
                           View CV
                         </Button>

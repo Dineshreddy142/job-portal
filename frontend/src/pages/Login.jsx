@@ -5,7 +5,7 @@ import Button from '../components/common/Button';
 import Card from '../components/common/Card';
 import { Briefcase, User as UserIcon } from 'lucide-react';
 
-const GOOGLE_CLIENT_ID = '66384967054-gnb5tj4m3d0ugje7m4dhs7jnt1j5mqnb.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -78,8 +78,9 @@ const Login = () => {
 
   // Initialize Google OAuth2 Code Client
   useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return;
     const initGoogle = () => {
-      if (window.google) {
+      if (window.google && GOOGLE_CLIENT_ID) {
         googleClientRef.current = window.google.accounts.oauth2.initCodeClient({
           client_id: GOOGLE_CLIENT_ID,
           scope: 'email profile https://www.googleapis.com/auth/gmail.readonly',
@@ -281,6 +282,30 @@ const Login = () => {
                     </Button>
                   </div>
                 </form>
+
+                {/* Quick Demo Role Switcher */}
+                <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+                  <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest text-center mb-3">
+                    Quick Demo Fill
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { label: 'Job Seeker', email: 'seeker@jobportal.com', pass: 'seeker123' },
+                      { label: 'Recruiter', email: 'recruiter@jobportal.com', pass: 'recruiter123' },
+                      { label: 'Admin', email: 'admin@jobportal.com', pass: 'admin123' },
+                      { label: 'Security Admin', email: 'security@jobportal.com', pass: 'changeme' },
+                    ].map((demo) => (
+                      <button
+                        key={demo.label}
+                        type="button"
+                        onClick={() => { setEmail(demo.email); setPassword(demo.pass); setError(''); }}
+                        className="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-primary-50 dark:hover:bg-primary-900/20 text-slate-600 dark:text-slate-300 hover:text-primary-600 border border-slate-200 dark:border-slate-700 transition-colors"
+                      >
+                        {demo.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 <div className="mt-8 pt-8 border-t border-slate-100 dark:border-slate-800 text-center">
                   <p className="text-slate-500 dark:text-slate-400 text-sm transition-colors">
