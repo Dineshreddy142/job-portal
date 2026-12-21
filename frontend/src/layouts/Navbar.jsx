@@ -49,28 +49,51 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-8 py-3 sticky top-0 z-40 transition-colors">
-      <div className="flex justify-between items-center max-w-[1600px] mx-auto">
-        
-        {/* Search Bar (Hidden for Job Seekers) */}
-        {user?.role !== 'JOB_SEEKER' && (
-          <div className="flex-1 max-w-xl relative group">
-            <input 
-              type="text" 
-              placeholder="Search jobs, companies..." 
-              className="w-full pl-6 pr-12 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-[#0052cc]/20 focus:border-[#0052cc] outline-none transition-all dark:text-white"
-            />
-            <Search size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0052cc] transition-colors" />
+    <nav className="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-100 dark:border-slate-800 px-4 sm:px-8 py-3 sticky top-0 z-40 transition-colors">
+      <div className="flex justify-between items-center max-w-[1600px] mx-auto gap-4">
+        {/* Public Brand & Navigation when not logged in */}
+        {!user ? (
+          <div className="flex items-center gap-6">
+            <Link to="/" className="flex items-center gap-2.5 shrink-0">
+              <img src="/logo.png" alt="Job Portal" className="w-8 h-8 rounded-lg" />
+              <span className="font-heading font-bold text-lg text-slate-900 dark:text-white">Job Portal</span>
+            </Link>
+            <div className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
+              <Link to="/" className="hover:text-primary-600 transition-colors">Home</Link>
+              <Link to="/jobs" className="hover:text-primary-600 transition-colors">Find Jobs</Link>
+              <Link to="/companies" className="hover:text-primary-600 transition-colors">Companies</Link>
+              <Link to="/resources" className="hover:text-primary-600 transition-colors">Resources</Link>
+              <Link to="/contact" className="hover:text-primary-600 transition-colors">Contact</Link>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex items-center gap-3">
+            {user?.role !== 'JOB_SEEKER' && (
+              <div className="hidden sm:block flex-1 max-w-md relative group">
+                <input
+                  type="text"
+                  placeholder="Search jobs, companies..."
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && e.target.value.trim()) {
+                      navigate(`/jobs?search=${encodeURIComponent(e.target.value.trim())}`);
+                    }
+                  }}
+                  className="w-full pl-4 pr-10 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-primary-600/20 focus:border-primary-600 outline-none transition-all dark:text-white"
+                />
+                <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              </div>
+            )}
           </div>
         )}
-        {user?.role === 'JOB_SEEKER' && <div className="flex-1" />} {/* Spacer */}
 
         {/* Right Side Actions */}
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center space-x-3 sm:space-x-4">
+          {user && (
           <div className="relative">
-            <button 
+            <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 text-slate-500 hover:text-[#0052cc] transition-colors"
+              className="relative p-2 text-slate-500 hover:text-primary-600 transition-colors"
+              aria-label="Notifications"
             >
               <Bell size={20} />
               {unreadCount > 0 && (
@@ -120,6 +143,7 @@ const Navbar = () => {
               </div>
             )}
           </div>
+          )}
 
           {/* Theme Toggle */}
           <button 
@@ -154,17 +178,36 @@ const Navbar = () => {
               </button>
             </div>
           ) : (
-            <div className="flex items-center space-x-4 pl-6 border-l border-slate-100 dark:border-slate-800">
+            <div className="flex items-center space-x-2 sm:space-x-3 pl-2 sm:pl-4 border-l border-slate-100 dark:border-slate-800">
               <Link to="/login">
-                <button className="text-sm font-bold text-slate-600 dark:text-slate-400 hover:text-[#0052cc] transition-colors">Login</button>
+                <button className="text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-primary-600 px-2 py-1.5 transition-colors">Login</button>
               </Link>
               <Link to="/register">
-                <Button size="sm" className="px-6">Sign Up</Button>
+                <Button size="sm" className="px-4 sm:px-5">Register</Button>
               </Link>
+              <button
+                type="button"
+                aria-label="Toggle Menu"
+                onClick={() => setIsOpen(!isOpen)}
+                className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                {isOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
             </div>
           )}
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {isOpen && !user && (
+        <div className="lg:hidden pt-3 pb-2 border-t border-slate-100 dark:border-slate-800 mt-3 flex flex-col gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+          <Link to="/" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Home</Link>
+          <Link to="/jobs" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Find Jobs</Link>
+          <Link to="/companies" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Companies</Link>
+          <Link to="/resources" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Career Resources</Link>
+          <Link to="/contact" onClick={() => setIsOpen(false)} className="px-2 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Contact</Link>
+        </div>
+      )}
     </nav>
   );
 };
