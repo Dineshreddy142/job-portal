@@ -65,4 +65,4 @@ jobs:
       run: docker build -t jobportal/frontend:latest ./frontend
       
     - name: Docker Compose Validation
-      run: docker-compose config
+      run: docker compose config -q
