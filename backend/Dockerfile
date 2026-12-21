@@ -19,12 +19,12 @@ RUN groupadd -r spring && useradd -r -g spring spring \
     && mkdir -p /app/uploads/resumes \
     && chown -R spring:spring /app
 
-USER spring:spring
-
 # Copy the built jar file from the build stage
-COPY --from=build /app/target/*.jar app.jar
-COPY rds-sydney.p12 /app/rds-sydney.p12
-COPY src/main/resources/truststore.jks /app/truststore.jks
+COPY --from=build --chown=spring:spring /app/target/jobportal.jar app.jar
+COPY --chown=spring:spring rds-sydney.p12 /app/rds-sydney.p12
+COPY --chown=spring:spring src/main/resources/truststore.jks /app/truststore.jks
+
+USER spring:spring
 
 # Expose the application port
 EXPOSE 10000

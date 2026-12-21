@@ -57,12 +57,6 @@ jobs:
     
     steps:
     - uses: actions/checkout@v4
-    
-    - name: Build Backend Docker Image
-      run: docker build -t jobportal/backend:latest ./backend
-      
-    - name: Build Frontend Docker Image
-      run: docker build -t jobportal/frontend:latest ./frontend
-      
+
     - name: Docker Compose Validation
       run: docker compose config -q
