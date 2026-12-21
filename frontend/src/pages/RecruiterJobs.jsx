@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
+import { createPortal } from 'react-dom';
 import api from '../services/api';
 import { AuthContext } from '../contexts/AuthContext';
 import { Plus, Edit2, Trash2, MapPin, Briefcase, IndianRupee, Clock, Search } from 'lucide-react';
@@ -209,18 +210,18 @@ const RecruiterJobs = ({create = false}) => {
         ))}
       </div>
 
-      {showJobForm && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-300">
-          <Card className="w-full max-w-2xl p-0 border-transparent glass rounded-[2.5rem] overflow-visible shadow-2xl" hover={false}>
-             <div className="p-8 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900 transition-colors">
+      {showJobForm && createPortal(
+        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-md p-4 sm:p-6 overflow-y-auto">
+          <Card className="w-full max-w-2xl max-h-[90vh] flex flex-col p-0 border-transparent glass rounded-[2rem] overflow-hidden shadow-2xl my-auto" hover={false}>
+             <div className="px-6 py-5 sm:px-8 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900 transition-colors shrink-0">
                 <div>
-                  <h3 className="text-2xl font-heading font-bold text-slate-900 dark:text-white">{isEditing ? 'Edit Listing' : 'Post New Opportunity'}</h3>
+                  <h3 className="text-xl sm:text-2xl font-heading font-bold text-slate-900 dark:text-white">{isEditing ? 'Edit Listing' : 'Post New Opportunity'}</h3>
                   <p className="text-xs text-slate-400 font-medium uppercase tracking-widest mt-1">Fill in the details for your new role</p>
                 </div>
-                <button onClick={() => setShowJobForm(false)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-rose-500 transition-colors">&times;</button>
+                <button type="button" onClick={() => setShowJobForm(false)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-rose-500 transition-colors text-xl">&times;</button>
              </div>
              
-             <div className="p-8 max-h-[85vh] overflow-y-visible">
+             <div className="p-6 sm:p-8 flex-1 overflow-y-auto bg-white dark:bg-slate-900">
                <form id="jobForm" onSubmit={handleSaveJob} className="space-y-6">
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                    <div className="space-y-2">
@@ -310,12 +311,13 @@ const RecruiterJobs = ({create = false}) => {
                </form>
              </div>
 
-             <div className="p-8 bg-slate-50/50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-4">
-                <Button variant="ghost" onClick={() => setShowJobForm(false)} className="text-slate-500 font-bold px-6">Cancel</Button>
-                <Button type="submit" form="jobForm" size="lg" className="px-10 rounded-2xl shadow-xl shadow-blue-500/20">{isEditing ? 'Update Listing' : 'Publish Job'}</Button>
+             <div className="px-6 py-4 sm:px-8 sm:py-5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-4 shrink-0">
+                <Button type="button" variant="ghost" onClick={() => setShowJobForm(false)} className="text-slate-500 font-bold px-6">Cancel</Button>
+                <Button type="submit" form="jobForm" size="lg" className="px-8 sm:px-10 rounded-2xl shadow-xl shadow-blue-500/20">{isEditing ? 'Update Listing' : 'Publish Job'}</Button>
              </div>
           </Card>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
