@@ -167,7 +167,7 @@ public class GoogleOAuthService {
                 .password(passwordEncoder.encode(UUID.randomUUID().toString()))
                 .role(userRole)
                 .status(true)
-                .isVerified(userRole == Role.JOB_SEEKER)
+                .isVerified(false)
                 .googleRefreshToken(pending.refreshToken)
                 .build();
 

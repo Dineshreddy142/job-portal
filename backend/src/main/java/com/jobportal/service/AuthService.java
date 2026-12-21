@@ -116,7 +116,7 @@ public class AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.valueOf(request.getRole()))
                 .status(true)
-                .isVerified(Role.valueOf(request.getRole()) == Role.JOB_SEEKER)
+                .isVerified(false)
                 .build();
 
         userRepository.save(Objects.requireNonNull(user));

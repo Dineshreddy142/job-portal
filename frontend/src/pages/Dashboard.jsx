@@ -141,6 +141,21 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700 pb-12">
+      {user && !user.isVerified && (
+        <div className="p-5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h4 className="font-bold text-amber-900 dark:text-amber-200 text-sm">Identity Verification Required</h4>
+            <p className="text-xs text-amber-800 dark:text-amber-300 mt-1">
+              {user.companyIdCard
+                ? 'Your proof document has been submitted and is awaiting Security Team approval before you can apply for jobs.'
+                : 'Upload your Government ID or Student ID proof in Profile Setting to unlock job applications.'}
+            </p>
+          </div>
+          <Link to="/profile" className="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors shrink-0">
+            {user.companyIdCard ? 'View Proof Status' : 'Upload ID Proof'}
+          </Link>
+        </div>
+      )}
       
       {/* Top Row: Recommendations */}
       <div className="grid grid-cols-1 gap-6">

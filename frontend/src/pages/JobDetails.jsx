@@ -190,6 +190,15 @@ const JobDetails = () => {
                   <CheckCircle2 size={20} className="mr-2" />
                   Application Sent
                 </div>
+              ) : user && !user.isVerified ? (
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  onClick={() => navigate('/profile')}
+                  className="px-5 md:px-10 py-4 rounded-2xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                >
+                  Upload Proof to Apply
+                </Button>
               ) : (
                 <Button 
                   size="lg" 

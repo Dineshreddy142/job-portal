@@ -47,6 +47,10 @@ public class ApplicationService {
         User applicant = userRepository.findById(applicantId)
                 .orElseThrow(() -> new RuntimeException("Applicant not found"));
 
+        if (!applicant.isVerified()) {
+            throw new RuntimeException("Your account is pending verification. Please upload your identity proof in Profile Setting and wait for Security Team approval before applying.");
+        }
+
         if (job.getDeadline() != null && job.getDeadline().isBefore(java.time.LocalDateTime.now())) {
             throw new RuntimeException("This job application has expired as the deadline has passed.");
         }

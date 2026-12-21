@@ -352,13 +352,15 @@ const Profile = () => {
           </Card>
 
           {/* Company ID Verification (Recruiters Only) */}
-          {user?.role === 'RECRUITER' && (
+          {(user?.role === 'RECRUITER' || user?.role === 'JOB_SEEKER') && (
             <Card className="p-8" hover={false}>
               <div className="flex items-center space-x-3 mb-6">
                 <div className="p-2 bg-indigo-50 dark:bg-indigo-500/10 rounded-lg text-indigo-600">
                   <ShieldCheck size={20} />
                 </div>
-                <h3 className="font-heading font-bold text-slate-900 dark:text-white text-lg transition-colors">Company Verification</h3>
+                <h3 className="font-heading font-bold text-slate-900 dark:text-white text-lg transition-colors">
+                  {user?.role === 'RECRUITER' ? 'Company Verification' : 'Identity Proof Verification'}
+                </h3>
               </div>
               
               <div className="p-6 rounded-2xl bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-500/20 flex flex-col md:flex-row items-center gap-6">
@@ -369,8 +371,12 @@ const Profile = () => {
                     <p className="font-bold text-slate-900 dark:text-white">Verification Status</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       {user?.isVerified 
-                        ? "Your account is verified. You can post jobs and contact candidates." 
-                        : "Upload your company ID card to be verified by our security team."}
+                        ? (user?.role === 'RECRUITER'
+                            ? "Your account is verified. You can post jobs and contact candidates."
+                            : "Your identity proof is verified. You can apply for jobs.")
+                        : (user?.role === 'RECRUITER'
+                            ? "Upload your company ID card to be verified by our security team."
+                            : "Upload your Government ID or Student ID image to be verified before applying for jobs.")}
                     </p>
                  </div>
                  {!user?.isVerified && (
@@ -385,7 +391,7 @@ const Profile = () => {
                         htmlFor="id-card-upload" 
                         className="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm cursor-pointer hover:bg-indigo-700 transition-colors inline-block"
                       >
-                        {user?.companyIdCard ? 'Replace ID Card' : 'Upload ID Card'}
+                        {user?.companyIdCard ? 'Replace Proof' : 'Upload ID Proof'}
                       </label>
                    </div>
                  )}
@@ -396,11 +402,11 @@ const Profile = () => {
                    <div className="flex items-center space-x-3">
                       <CheckCircle size={16} className="text-emerald-500" />
                       <span className="text-xs font-medium text-slate-600 dark:text-slate-400 truncate max-w-[200px]">
-                        ID Card: {user.companyIdCard}
+                        Proof Document: {user.companyIdCard}
                       </span>
                    </div>
                    <Badge variant={user.isVerified ? "green" : "blue"} className="text-[9px]">
-                     {user.isVerified ? "Verified Partner" : "Awaiting Audit"}
+                     {user.isVerified ? "Verified Account" : "Awaiting Security Review"}
                    </Badge>
                 </div>
               )}

@@ -85,9 +85,9 @@ const SecurityDashboard = () => {
              </div>
              <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-[0.2em]">Platform Security</span>
           </div>
-          <h2 className="text-4xl font-heading font-bold mb-2">Recruiter Verification Center</h2>
+          <h2 className="text-4xl font-heading font-bold mb-2">User & Recruiter Verification Center</h2>
           <p className="text-slate-400 font-medium max-w-xl">
-            Audit and verify company identities to maintain the highest standards of trust on Job Portal.
+            Audit and verify user identity proofs and company IDs to maintain platform trust on Job Portal.
           </p>
         </div>
       </div>
@@ -163,27 +163,27 @@ const SecurityDashboard = () => {
                            </div>
                            <div>
                               <h4 className="text-xl font-bold text-slate-900 dark:text-white">{recruiter.name}</h4>
-                              <p className="text-slate-500 text-sm font-medium">{recruiter.email}</p>
+                              <p className="text-slate-500 text-sm font-medium">{recruiter.email} • <span className="uppercase text-xs font-bold text-indigo-600">{recruiter.role?.replace('_', ' ')}</span></p>
                            </div>
                         </div>
                         <Badge variant={activeTab === 'pending' ? 'amber' : 'emerald'} className="flex items-center gap-1.5 px-3 py-1">
                           {activeTab === 'pending' ? <Clock size={12} /> : <CheckCircle size={12} />}
-                          {activeTab === 'pending' ? 'Pending Review' : 'Verified Partner'}
+                          {activeTab === 'pending' ? 'Pending Review' : 'Verified Account'}
                         </Badge>
                      </div>
 
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-6 border-y border-slate-50 dark:border-slate-800">
                         <div>
-                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Company ID Verification</p>
+                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">ID / Verification Proof</p>
                            {recruiter.companyIdCard ? (
                              <div className="flex items-center space-x-3 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
                                <CheckCircle size={18} />
-                               <span>ID Card Submitted</span>
+                               <span>Proof Submitted</span>
                              </div>
                            ) : (
                              <div className="flex items-center space-x-3 text-rose-500 font-bold text-sm">
                                <AlertTriangle size={18} />
-                               <span>ID Card Missing</span>
+                               <span>Proof Missing</span>
                              </div>
                            )}
                         </div>
