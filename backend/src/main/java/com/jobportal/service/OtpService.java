@@ -40,7 +40,7 @@ public class OtpService {
         variables.put("otpCode", otpCode);
         variables.put("expiryMinutes", 5);
         
-        emailService.sendHtmlEmail(email, "Your Registration OTP", "otp-verification", variables);
+        emailService.sendHtmlEmail(email, "Job Portal — Email Verification Code", "otp-verification", variables);
     }
 
     public boolean verifyOtp(String email, String otpCode) {

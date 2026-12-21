@@ -1,5 +1,6 @@
 package com.jobportal.service;
 
+import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,16 +46,19 @@ public class EmailService {
     public void sendHtmlEmail(String to, String subject, String templateName, Map<String, Object> variables) {
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(
+                    mimeMessage, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED, "UTF-8");
 
             Context context = new Context();
             context.setVariables(variables);
             String htmlContent = templateEngine.process("emails/" + templateName, context);
+            String plainText = htmlContent.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
 
             helper.setTo(Objects.requireNonNull(to));
             helper.setSubject(Objects.requireNonNull(subject));
-            helper.setText(Objects.requireNonNull(htmlContent), true);
-            helper.setFrom(Objects.requireNonNull(fromEmail));
+            helper.setText(plainText, Objects.requireNonNull(htmlContent));
+            helper.setFrom(new InternetAddress(Objects.requireNonNull(fromEmail), "Job Portal"));
+            helper.setReplyTo(new InternetAddress(Objects.requireNonNull(fromEmail), "Job Portal Support"));
 
             mailSender.send(mimeMessage);
             log.info("HTML Email sent to {} using template {}", to, templateName);
